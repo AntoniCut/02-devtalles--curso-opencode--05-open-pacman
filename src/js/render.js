@@ -66,15 +66,23 @@ function drawDoor( ctx, grid ) {
   ctx.stroke();
 }
 
-function drawDots( ctx, grid ) {
+function drawDots( ctx, grid, frame ) {
   ctx.fillStyle = DOT_COLOR;
   for ( let y = 0; y < grid.length; y++ ) {
     for ( let x = 0; x < grid[ 0 ].length; x++ ) {
-      if ( grid[ y ][ x ] !== 2 ) continue;
-      const { cx, cy } = cellCenter( x, y );
-      ctx.beginPath();
-      ctx.arc( cx, cy, 2.5, 0, Math.PI * 2 );
-      ctx.fill();
+      if ( grid[ y ][ x ] === 2 ) {
+        const { cx, cy } = cellCenter( x, y );
+        ctx.beginPath();
+        ctx.arc( cx, cy, 2.5, 0, Math.PI * 2 );
+        ctx.fill();
+      } else if ( grid[ y ][ x ] === 4 ) {
+        // Power pellet: grande y parpadeante.
+        if ( Math.floor( frame / 8 ) % 2 === 0 ) continue;
+        const { cx, cy } = cellCenter( x, y );
+        ctx.beginPath();
+        ctx.arc( cx, cy, 7, 0, Math.PI * 2 );
+        ctx.fill();
+      }
     }
   }
 }
@@ -98,7 +106,22 @@ function drawPacman( ctx, p, frame ) {
   ctx.fill();
 }
 
-function drawGhost( ctx, g, color ) {
+const GHOST_COLORS = [ '#ff0000', '#00ffff', '#ffb8ff', '#ffb852' ];
+const FRIGHTENED_COLOR = '#2121ff';
+const GHOST_BLINK_FRAMES = 120;
+
+function drawPopups( ctx, game ) {
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px "Courier New", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for ( const p of game.popups ) {
+    const { cx, cy } = cellCenter( p.x, p.y );
+    ctx.fillText( p.text, cx, cy - 10 );
+  }
+}
+
+function drawGhost( ctx, g, color, game ) {
   const { cx, cy } = cellCenter( g.x, g.y );
   const r = TILE / 2 - 1;
   const top = cy - r;
@@ -106,7 +129,34 @@ function drawGhost( ctx, g, color ) {
   const left = cx - r;
   const right = cx + r;
 
-  ctx.fillStyle = color;
+  // Ojos (vuelve al pen): solo las pupilas blancas, sin cuerpo.
+  if ( g.mode === 'eyes' ) {
+    for ( const off of [ -4, 4 ] ) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc( cx + off, cy - 1, 3.5, 0, Math.PI * 2 );
+      ctx.fill();
+      ctx.fillStyle = '#0000bb';
+      ctx.beginPath();
+      ctx.arc( cx + off, cy - 1, 1.5, 0, Math.PI * 2 );
+      ctx.fill();
+    }
+    return;
+  }
+
+  let fill = color;
+  let face = 'normal';
+  if ( g.mode === 'frightened' ) {
+    // Parpadeo en los ultimos 2s: alterna azul y blanco.
+    if ( game.frightenedFrames <= GHOST_BLINK_FRAMES && Math.floor( game.frame / 10 ) % 2 === 0 ) {
+      fill = '#fff';
+    } else {
+      fill = FRIGHTENED_COLOR;
+    }
+    face = 'frightened';
+  }
+
+  ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.arc( cx, cy - 1, r, Math.PI, 0, false ); // cabeza
   ctx.lineTo( right, bottom );
@@ -117,6 +167,25 @@ function drawGhost( ctx, g, color ) {
   ctx.lineTo( left, bottom );
   ctx.closePath();
   ctx.fill();
+
+  if ( face === 'frightened' ) {
+    // Cara asustada: ojos bizcos y boca pequena.
+    const eye = fill === '#fff' ? '#ff0000' : '#fff';
+    for ( const off of [ -4, 4 ] ) {
+      ctx.fillStyle = eye;
+      ctx.beginPath();
+      ctx.arc( cx + off, cy - 2, 2.5, 0, Math.PI * 2 );
+      ctx.fill();
+    }
+    ctx.strokeStyle = eye;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo( cx - 3, bottom - 5 );
+    ctx.lineTo( cx, bottom - 2 );
+    ctx.lineTo( cx + 3, bottom - 5 );
+    ctx.stroke();
+    return;
+  }
 
   // ojos mirando segun direccion
   const dir = DIRS[ g.dir ] || { x: 0, y: 0 };
@@ -144,8 +213,6 @@ function drawHUD( ctx, game, W ) {
   ctx.fillText( 'VIDAS ' + game.lives, W * TILE - 8, 4 );
 }
 
-const GHOST_COLORS = [ '#ff0000', '#00ffff', '#ffb8ff', '#ffb852' ];
-
 function draw( ctx, game, frame ) {
   const grid = game.grid;
   const W = grid[ 0 ].length;
@@ -156,9 +223,10 @@ function draw( ctx, game, frame ) {
 
   drawWalls( ctx, grid );
   drawDoor( ctx, grid );
-  drawDots( ctx, grid );
+  drawDots( ctx, grid, frame );
   drawPacman( ctx, game.pacman, frame );
-  game.ghosts.forEach( ( g, i ) => drawGhost( ctx, g, GHOST_COLORS[ i ] || '#ff0000' ) );
+  game.ghosts.forEach( ( g, i ) => drawGhost( ctx, g, GHOST_COLORS[ i ] || '#ff0000', game ) );
+  drawPopups( ctx, game );
   drawHUD( ctx, game, W );
 }
 
