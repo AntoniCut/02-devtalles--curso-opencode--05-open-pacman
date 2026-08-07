@@ -27,6 +27,7 @@ function createGame() {
     state: 'start',
     score: 0,
     lives: 3,
+    frame: 0,
     dotsRemaining: dots,
     grid,
     pacman: {
@@ -42,6 +43,8 @@ function createGame() {
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      released: false,
+      releaseFrame: g.releaseDelay,
     } ) ),
   };
 }
@@ -110,32 +113,65 @@ function movePacman( game ) {
   wrapTunnel( p, width );
 }
 
+// Una celda esta dentro de la pen (zona interior)?
+function isPenCell( x, y ) {
+  return x >= PEN.xMin && x <= PEN.xMax && y >= PEN.yMin && y <= PEN.yMax;
+}
+
+// El centro de otro fantasma esta dentro de la celda (x,y)?
+function occupied( game, x, y, g ) {
+  for ( const h of game.ghosts ) {
+    if ( h === g ) continue;
+    if ( Math.abs( h.x - x ) < 0.5 && Math.abs( h.y - y ) < 0.5 ) return true;
+  }
+  return false;
+}
+
+// Elige de choices la direccion cuyo destino queda mas cerca (o mas lejos si away) de (tx,ty).
+function pickDir( choices, g, tx, ty, away ) {
+  let best = choices[ 0 ];
+  let bestDist = away ? -Infinity : Infinity;
+  for ( const dir of choices ) {
+    const d = DIRS[ dir ];
+    const dist = Math.abs( g.x + d.x - tx ) + Math.abs( g.y + d.y - ty );
+    if ( away ? dist > bestDist : dist < bestDist ) {
+      bestDist = dist;
+      best = dir;
+    }
+  }
+  return best;
+}
+
 function decideGhost( game, g ) {
   const grid = game.grid;
   const p = game.pacman;
 
-  const options = Object.keys( DIRS ).filter(
+  const base = Object.keys( DIRS ).filter(
     ( dir ) => dir !== OPPOSITE[ g.dir ] && canMove( grid, g.x, g.y, dir, 'ghost' )
+    && ( g.released || isPenCell( g.x + DIRS[ dir ].x, g.y + DIRS[ dir ].y ) )
   );
+  // Anti-solape: celda objetivo con otro fantasma dentro cuenta como bloqueada.
+  // Degradacion: si todas las opciones estan ocupadas, se ignora la ocupacion.
+  const free = base.filter( ( dir ) => !occupied( game, g.x + DIRS[ dir ].x, g.y + DIRS[ dir ].y, g ) );
+  const options = free.length ? free : base;
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
 
+  const px = Math.round( p.x );
+  const py = Math.round( p.y );
+
   if ( g.kind === 'hunter' ) {
-    const px = Math.round( p.x );
-    const py = Math.round( p.y );
-    let best = choices[ 0 ];
-    let bestDist = Infinity;
-    for ( const dir of choices ) {
-      const d = DIRS[ dir ];
-      const nx = g.x + d.x;
-      const ny = g.y + d.y;
-      const dist = Math.abs( nx - px ) + Math.abs( ny - py );
-      if ( dist < bestDist ) {
-        bestDist = dist;
-        best = dir;
-      }
+    g.dir = pickDir( choices, g, px, py, false );
+  } else if ( g.kind === 'ambusher' ) {
+    const pd = DIRS[ p.dir ];
+    g.dir = pickDir( choices, g, px + pd.x * 2, py + pd.y * 2, false );
+  } else if ( g.kind === 'shy' ) {
+    const dist = Math.abs( g.x - px ) + Math.abs( g.y - py );
+    if ( dist < 8 ) {
+      g.dir = pickDir( choices, g, px, py, true );
+    } else {
+      g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
     }
-    g.dir = best;
   } else {
     g.dir = choices[ Math.floor( Math.random() * choices.length ) ];
   }
@@ -164,10 +200,12 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  game.frame = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
+    g.released = false;
   } );
 }
 
@@ -176,6 +214,11 @@ function collides( a, b ) {
 }
 
 function update( game ) {
+  game.frame++;
+  game.ghosts.forEach( ( g ) => {
+    if ( !g.released && game.frame >= g.releaseFrame ) g.released = true;
+  } );
+
   movePacman( game );
   game.ghosts.forEach( ( g ) => moveGhost( game, g ) );
 

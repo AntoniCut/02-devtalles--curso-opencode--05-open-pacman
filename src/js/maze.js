@@ -51,12 +51,18 @@ const MAZE = MAZE_STR.map( ( row ) => row.split( '' ).map( parseTile ) );
 
 const TUNNEL_ROW = 14;
 const PACMAN_START = { x: 13, y: 23 };
+// releaseDelay en frames a 60fps (240 = 4s).
 const GHOST_STARTS = [
-  { x: 13, y: 14, kind: 'hunter' }, // dentro de la pen
-  { x: 14, y: 14, kind: 'random' }, // dentro de la pen
+  { x: 13, y: 13, kind: 'hunter',   releaseDelay: 0 },
+  { x: 14, y: 13, kind: 'ambusher', releaseDelay: 240 },
+  { x: 13, y: 14, kind: 'shy',      releaseDelay: 480 },
+  { x: 14, y: 14, kind: 'random',   releaseDelay: 720 },
 ];
+// Zona interior de la pen donde deambulan los fantasmas sin liberar.
+const PEN = { xMin: 13, xMax: 14, yMin: 13, yMax: 15 };
 
 window.MAZE = MAZE;
 window.TUNNEL_ROW = TUNNEL_ROW;
 window.PACMAN_START = PACMAN_START;
 window.GHOST_STARTS = GHOST_STARTS;
+window.PEN = PEN;
