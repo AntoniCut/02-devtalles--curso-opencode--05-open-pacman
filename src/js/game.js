@@ -21,13 +21,16 @@ function createGame() {
   grid[ PACMAN_START.y ][ PACMAN_START.x ] = 0;
 
   let dots = 0;
-  for ( const row of grid ) for ( const v of row ) if ( v === 2 ) dots++;
+  for ( const row of grid ) for ( const v of row ) if ( v === 2 || v === 4 ) dots++;
 
   return {
     state: 'start',
     score: 0,
     lives: 3,
     frame: 0,
+    frightenedFrames: 0,
+    ghostScore: 200,
+    popups: [],
     dotsRemaining: dots,
     grid,
     pacman: {
@@ -45,6 +48,7 @@ function createGame() {
       kind: g.kind,
       released: false,
       releaseFrame: g.releaseDelay,
+      mode: 'normal',
     } ) ),
   };
 }
@@ -102,6 +106,17 @@ function movePacman( game ) {
       grid[ p.y ][ p.x ] = 0;
       game.score += 10;
       game.dotsRemaining--;
+    }
+    // Comer power pellet: 50 pts y modo asustado para los liberados.
+    else if ( grid[ p.y ][ p.x ] === 4 ) {
+      grid[ p.y ][ p.x ] = 0;
+      game.score += 50;
+      game.dotsRemaining--;
+      game.frightenedFrames = 480;
+      game.ghostScore = 200;
+      game.ghosts.forEach( ( g ) => {
+        if ( g.released ) g.mode = 'frightened';
+      } );
     }
     // Si no puede seguir, se detiene en la celda.
     if ( !canMove( grid, p.x, p.y, p.dir, 'pacman' ) ) return;
