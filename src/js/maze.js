@@ -58,11 +58,15 @@ const GHOST_STARTS = [
   { x: 13, y: 14, kind: 'shy',      releaseDelay: 480 },
   { x: 14, y: 14, kind: 'random',   releaseDelay: 720 },
 ];
-// Zona interior de la pen donde deambulan los fantasmas sin liberar.
-const PEN = { xMin: 13, xMax: 14, yMin: 13, yMax: 15 };
+// Interior real de la pen (cols 11-16 x filas 13-15) donde deambulan
+// los fantasmas sin liberar.
+const PEN = { xMin: 11, xMax: 16, yMin: 13, yMax: 15 };
+// Celdas de la puerta (fila 12): la unica salida transitable para fantasmas.
+const PEN_DOOR = [ { x: 13, y: 12 }, { x: 14, y: 12 } ];
 
 window.MAZE = MAZE;
 window.TUNNEL_ROW = TUNNEL_ROW;
 window.PACMAN_START = PACMAN_START;
 window.GHOST_STARTS = GHOST_STARTS;
 window.PEN = PEN;
+window.PEN_DOOR = PEN_DOOR;
