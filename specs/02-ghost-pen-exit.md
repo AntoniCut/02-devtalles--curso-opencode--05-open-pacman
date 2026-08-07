@@ -1,6 +1,6 @@
 # SPEC 02 — Salida de la pen
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-08-07
 > **Objective:** Hacer que los fantasmas liberados salgan de la pen por la puerta en lugar de quedar atrapados dando vueltas dentro.
