@@ -1,0 +1,13 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img"><title>Sprite de fantasma estilo arcade</title><desc>Ilustración original de un fantasma rival para un juego tipo laberinto, cuerpo redondeado rosa con base ondulada y ojos blancos</desc>
+
+<rect x="0" y="0" width="300" height="300" fill="#050914"/>
+
+<g transform="translate(70,50)">
+<path d="M0 90 A80 80 0 1 1 160 90 V190 L130 165 L100 190 L70 165 L40 190 L10 165 L0 190 Z" fill="#e0607a"/>
+<circle cx="48" cy="80" r="20" fill="#0a1128"/>
+<circle cx="112" cy="80" r="20" fill="#0a1128"/>
+<circle cx="54" cy="80" r="9" fill="#fff"/>
+<circle cx="118" cy="80" r="9" fill="#fff"/>
+</g>
+
+</svg>
