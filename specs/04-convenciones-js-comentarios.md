@@ -1,6 +1,6 @@
 # SPEC 04 — Convenciones de código: skills globales de comentarios y JavaScript
 
-> **Status:** Aprovada
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Date:** 2026-08-07
 > **Objective:** Aplicar a los 4 archivos JS del proyecto las skills globales de comentarios y JavaScript (banner de archivo, JSDoc con types/ y jsconfig, nombres descriptivos y corrección de `innerHTML`), sin cambiar la lógica del juego ni el estilo `( x )` del repo.

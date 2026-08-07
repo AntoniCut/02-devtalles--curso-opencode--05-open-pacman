@@ -18,6 +18,17 @@ Los scripts se cargan en orden en `src/index.html:30-33` y se comunican como glo
 - `render.js` — dibujo canvas: `draw()`.
 - `main.js` — game loop (`requestAnimationFrame`), teclado, overlays.
 
+## Convenciones de código
+
+- **Banner obligatorio** (`skill-format-comment-code`): todo `.js`/`.html` empieza con el banner de 3 líneas (4 espacios de indentación, misma longitud en las 3, ruta `-- /src/js/x.js`). Ya lo cumplen `src/index.html` y los 4 `.js`.
+- **JSDoc** (`skill-javascript`):
+  - Tipos de dominio (`@typedef`) en `types/types.d.js`; globals `window.*` declarados en `types/global.d.ts`; `jsconfig.json` en la raíz con `checkJs`.
+  - Los 4 `.js` referencian los tipos con `/// <reference path="../../types/types.d.js" />` (ruta relativa desde `src/js/`).
+  - Cada función: bloque de 5 guiones `-----  \`firma\`  -----` con bordes de igual longitud, `@param` por parámetro y `@return` (`void` si no retorna).
+  - Todas las variables llevan comentario descriptivo (`/** - ... */`) o `@type` cuando el tipo no se infiere.
+- **Estilo**: `const` arrow functions, paréntesis con espacios `( x )`, punto y coma. Sin identificadores de 1 carácter salvo las coordenadas `x`/`y`. Sin `var`, `innerHTML`, `alert`/`confirm`/`prompt`.
+- **Verificación de tipos** (opcional, sin build): `npx -y -p typescript tsc --noEmit -p jsconfig.json` — debe quedar en 0 errores.
+
 ## Gotchas
 - `MAZE` es inmutable por convención: `createGame()` copia la matriz (grid) y come dots sobre la copia. Nunca mutar `MAZE`.
 - La puerta (`3`) bloquea a pacman pero NO a los fantasmas.
