@@ -1,6 +1,6 @@
 # SPEC 03 — Power pellets y modo asustado
 
-> **Status:** Draft
+> **Status:** Aprovada
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-08-07
 > **Objective:** Colocar 4 power pellets en las esquinas del laberinto que, al comerlos, ponen a los fantasmas liberados en modo asustado 8 segundos, con fantasmas comestibles y fase de ojos.
