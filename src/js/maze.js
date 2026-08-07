@@ -1,10 +1,16 @@
-// maze.js
+/*
+    *  ------------------------------------------  *
+    *  -----  maze.js  --  /src/js/maze.js  -----  *
+    *  ------------------------------------------  *
+*/
 // Laberinto 28x31 fiel a la geometria del nivel 1 de Pac-Man.
 // Se escribe como 31 strings de 28 chars (legible) y se parsea a numeros.
 //   '#' pared(1) · '.' dot(2) · ' ' vacio transitable(0) · '-' puerta pen(3)
 //   'o' power pellet(4)
 // Coordenadas: celda (x,y), origen arriba-izquierda. x in [0,27], y in [0,30].
 // Simetrico respecto al eje vertical central (entre cols 13 y 14).
+
+/// <reference path="../../types/types.d.js" />
 
 const MAZE_STR = [
   '############################', // 0  borde
@@ -40,20 +46,33 @@ const MAZE_STR = [
   '############################', // 30  borde
 ];
 
-function parseTile( ch ) {
-  if ( ch === '#' ) return 1;
-  if ( ch === '.' ) return 2;
-  if ( ch === '-' ) return 3;
-  if ( ch === 'o' ) return 4; // power pellet
+/**
+ * -------------------------------------
+ * -----  `parseTile( tileChar )`  -----
+ * -------------------------------------
+ * - Convierte un caracter del laberinto en su valor numerico.
+ * @param {string} tileChar - Caracter de la celda ('#', '.', '-', 'o' o espacio).
+ * @return {number} - 1 pared, 2 dot, 3 puerta, 4 power pellet, 0 vacio.
+ */
+const parseTile = ( tileChar ) => {
+  if ( tileChar === '#' ) return 1;
+  if ( tileChar === '.' ) return 2;
+  if ( tileChar === '-' ) return 3;
+  if ( tileChar === 'o' ) return 4; // power pellet
   return 0; // espacio = vacio transitable
-}
+};
 
 // Matriz numerica pristina (no se muta; cada partida copia esto).
 const MAZE = MAZE_STR.map( ( row ) => row.split( '' ).map( parseTile ) );
 
+/** - Fila del tunel lateral: salir por un borde hace wrap al otro lado */
 const TUNNEL_ROW = 14;
+
+/** - Celda de inicio de Pacman (arranca sin dot) */
 const PACMAN_START = { x: 13, y: 23 };
+
 // releaseDelay en frames a 60fps (240 = 4s).
+/** @type {Array<{ x: number, y: number, kind: 'hunter' | 'ambusher' | 'shy' | 'random', releaseDelay: number }>} */
 const GHOST_STARTS = [
   { x: 13, y: 13, kind: 'hunter',   releaseDelay: 0 },
   { x: 14, y: 13, kind: 'ambusher', releaseDelay: 240 },

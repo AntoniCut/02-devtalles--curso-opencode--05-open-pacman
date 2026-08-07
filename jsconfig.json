@@ -13,7 +13,8 @@
   },
   "include": [
     "src/js/**/*.js",
-    "types/**/*.d.js"
+    "types/**/*.d.js",
+    "types/**/*.d.ts"
   ],
   "exclude": [ "node_modules" ]
 }
