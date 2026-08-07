@@ -1,6 +1,6 @@
 # SPEC 01 — Cuatro fantasmas con personalidades propias
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** —
 > **Date:** 2026-08-07
 > **Objective:** Sustituir los 2 fantasmas actuales por 4 con comportamiento propio (perseguidor, emboscador, tímido y aleatorio), salida escalonada del pen y sin solaparse entre ellos.
