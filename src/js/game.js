@@ -160,7 +160,20 @@ function decideGhost( game, g ) {
   const px = Math.round( p.x );
   const py = Math.round( p.y );
 
-  if ( g.kind === 'hunter' ) {
+  // Salida de la pen: mientras este liberado y dentro, se dirige a la celda
+  // de la puerta mas cercana; la personalidad se activa al salir.
+  if ( g.released && isPenCell( Math.round( g.x ), Math.round( g.y ) ) ) {
+    let door = PEN_DOOR[ 0 ];
+    let doorDist = Infinity;
+    for ( const d of PEN_DOOR ) {
+      const dist = Math.abs( g.x - d.x ) + Math.abs( g.y - d.y );
+      if ( dist < doorDist ) {
+        doorDist = dist;
+        door = d;
+      }
+    }
+    g.dir = pickDir( choices, g, door.x, door.y, false );
+  } else if ( g.kind === 'hunter' ) {
     g.dir = pickDir( choices, g, px, py, false );
   } else if ( g.kind === 'ambusher' ) {
     const pd = DIRS[ p.dir ];
