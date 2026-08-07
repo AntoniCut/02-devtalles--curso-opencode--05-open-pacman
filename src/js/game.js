@@ -27,6 +27,7 @@ function createGame() {
     state: 'start',
     score: 0,
     lives: 3,
+    frame: 0,
     dotsRemaining: dots,
     grid,
     pacman: {
@@ -42,6 +43,8 @@ function createGame() {
       dir: 'up',
       speed: GHOST_SPEED,
       kind: g.kind,
+      released: false,
+      releaseFrame: g.releaseDelay,
     } ) ),
   };
 }
@@ -110,12 +113,18 @@ function movePacman( game ) {
   wrapTunnel( p, width );
 }
 
+// Una celda esta dentro de la pen (zona interior)?
+function isPenCell( x, y ) {
+  return x >= PEN.xMin && x <= PEN.xMax && y >= PEN.yMin && y <= PEN.yMax;
+}
+
 function decideGhost( game, g ) {
   const grid = game.grid;
   const p = game.pacman;
 
   const options = Object.keys( DIRS ).filter(
     ( dir ) => dir !== OPPOSITE[ g.dir ] && canMove( grid, g.x, g.y, dir, 'ghost' )
+    && ( g.released || isPenCell( g.x + DIRS[ dir ].x, g.y + DIRS[ dir ].y ) )
   );
   // Sin salida (callejon): permitir el giro de 180.
   const choices = options.length ? options : [ '' + OPPOSITE[ g.dir ] ];
@@ -164,10 +173,12 @@ function resetPositions( game ) {
   p.y = PACMAN_START.y;
   p.dir = 'left';
   p.nextDir = null;
+  game.frame = 0;
   game.ghosts.forEach( ( g, i ) => {
     g.x = GHOST_STARTS[ i ].x;
     g.y = GHOST_STARTS[ i ].y;
     g.dir = 'up';
+    g.released = false;
   } );
 }
 
@@ -176,6 +187,11 @@ function collides( a, b ) {
 }
 
 function update( game ) {
+  game.frame++;
+  game.ghosts.forEach( ( g ) => {
+    if ( !g.released && game.frame >= g.releaseFrame ) g.released = true;
+  } );
+
   movePacman( game );
   game.ghosts.forEach( ( g ) => moveGhost( game, g ) );
 
